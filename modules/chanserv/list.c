@@ -133,8 +133,10 @@ build_criteriastr(char *buf, int parc, char *parv[])
 	*buf = 0;
 	for (i = 0; i < parc; i++)
 	{
+		if (i > 0)
+			mowgli_strlcat(buf, " ", BUFSIZE);
+
 		mowgli_strlcat(buf, parv[i], BUFSIZE);
-		mowgli_strlcat(buf, " ", BUFSIZE);
 	}
 }
 

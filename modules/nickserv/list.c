@@ -158,8 +158,10 @@ build_criteriastr(char *buf, int parc, char *parv[])
 	*buf = 0;
 	for (i = 0; i < parc; i++)
 	{
+		if (i > 0)
+			mowgli_strlcat(buf, " ", BUFSIZE);
+
 		mowgli_strlcat(buf, parv[i], BUFSIZE);
-		mowgli_strlcat(buf, " ", BUFSIZE);
 	}
 }
 
@@ -217,6 +219,9 @@ ns_cmd_list(struct sourceinfo *si, int parc, char *parv[])
 	int i;
 	bool error = false;
 	bool found;
+	bool header_shown = false;
+
+	build_criteriastr(criteriastr, parc, parv);
 
 	MOWGLI_PATRICIA_FOREACH(mn, &state, nicklist)
 	{
@@ -286,12 +291,15 @@ ns_cmd_list(struct sourceinfo *si, int parc, char *parv[])
 		}
 
 		if (found) {
+			if (!header_shown) {
+				command_success_nodata(si, _("Nicknames matching \2%s\2:"), criteriastr);
+				header_shown = true;
+			}
 			list_one(si, NULL, mn);
 			matches++;
 		}
 	} //MOWGLI_PATRICIA_FOREACH(mn, &state, nicklist)
 
-	build_criteriastr(criteriastr, parc, parv);
 
 	logcommand(si, CMDLOG_ADMIN, "LIST: \2%s\2 (\2%u\2 matches)", criteriastr, matches);
 	if (matches == 0)
