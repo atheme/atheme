@@ -243,7 +243,24 @@ check_jointhrottle(const char *value, struct channel *c, struct mychan *mc, stru
 static bool
 check_flood(const char *value, struct channel *c, struct mychan *mc, struct user *u, struct myuser *mu)
 {
-	return check_jointhrottle((*value == '*' ? value + 1 : value), c, mc, u, mu);
+	if (*value == '*')
+		value++;
+
+	/* InspIRCd 4 documents two forms for this mode: "[*]<messages>:<period>" and
+	 * "<action>:<messages>:<period>" (e.g. "block:4:2"). If the value starts with an
+	 * alphabetic action word, skip it and validate the rest as before.
+	 */
+	const char *colon = strchr(value, ':');
+
+	if (colon != NULL && colon != value && isalpha((unsigned char)*value))
+	{
+		for (const char *q = value; q < colon; q++)
+			if (!isalpha((unsigned char)*q))
+				return false;
+		value = colon + 1;
+	}
+
+	return check_jointhrottle(value, c, mc, u, mu);
 }
 
 static bool
